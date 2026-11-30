@@ -1,7 +1,10 @@
 export OMP_NUM_THREADS=64
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../" && pwd)
+
 MODEL_PATH=/data/models/DeepSeek-V4-Flash-Base
 SAVE_PATH=/data/models/DeepSeek-V4-Flash-Base-w8a8
-CONFIG=deepseek_v4_flash_base_w8a8.yaml
+CONFIG=$ROOT/utils/quantization/deepseek_v4_flash_base_w8a8.yaml
 mkdir -p $SAVE_PATH
 
 cd $SAVE_PATH

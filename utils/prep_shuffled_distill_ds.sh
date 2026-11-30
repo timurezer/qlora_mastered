@@ -2,7 +2,7 @@
 # Shuffle and tokenize the 14,090 teacher answers for run D. CPU only.
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-TOKENIZER_PATH=${TOKENIZER_PATH:-/data/models/DeepSeek-V4-Flash-0731-bf16}
+TOKENIZER_PATH=${TOKENIZER_PATH:-/data/models/DeepSeek-V4-Flash-Base}
 SAVE_DIR=$ROOT/data/data_train_ms_base_distill_teacher_ds_shuf
 
 if [ -e "$SAVE_DIR" ]; then
