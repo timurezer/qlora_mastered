@@ -44,6 +44,7 @@ def process_file(path: str, args) -> dict[str, str | float]:
 
     is_correct = []  # overall correctness
     lang_correct = {}  # language -> list of correct booleans
+    unparsable = 0
 
     for row in dataset:
         answer = preprocess_answer(row["output"])
@@ -53,7 +54,12 @@ def process_file(path: str, args) -> dict[str, str | float]:
             if not answer:
                 correct = False
             else:
-                correct = float(answer) == float(row["right_answer"])
+                try:
+                    correct = float(answer) == float(row["right_answer"])
+                except ValueError:
+                    # malformed numeric answer (e.g. '0.1012012.00') counts as wrong
+                    correct = False
+                    unparsable += 1
         else:
             correct = answer == row["right_answer"]
         is_correct.append(correct)
@@ -66,6 +72,8 @@ def process_file(path: str, args) -> dict[str, str | float]:
     # Overall accuracy
     overall_acc = sum(is_correct) / len(is_correct)
     print(f"Overall accuracy: {overall_acc:.4f}")
+    if unparsable:
+        print(f"Unparsable numeric answers (counted as wrong): {unparsable}")
 
     # Per-language accuracy
     lang_acc = {"file_name": os.path.basename(path), "total": overall_acc}
