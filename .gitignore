@@ -12,7 +12,9 @@ MindSpeed/
 MindSpeed-LLM/
 LoraAdapterTransformer/
 data
-docs/
+docs/*
+!docs/images/
+!docs/moe-optimizations-explained.md
 AGENTS.md
 scripts_qlora/perf_ctx_sweep
 scripts_qlora/3layer/
