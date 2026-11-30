@@ -59,6 +59,25 @@ export TORCH_EXTENSIONS_DIR=${TORCH_EXTENSIONS_DIR:-$ROOT/.torch_extensions}
 mkdir -p "$TORCH_EXTENSIONS_DIR"
 find "$TORCH_EXTENSIONS_DIR" -maxdepth 1 -type f -name "*lock" -print -delete 2> /dev/null
 
+###### OPTIMIZATION ARGS ######
+
+# QLoRA memory optimizations ported from qlora_clear
+# (docs/moe-optimizations-explained.md). Each requires the matching MindSpeed-LLM
+# feature branch; all default to off. EXPERT_CHUNK_SIZE needs EXPERT_DEQUANT_RECOMPUTE=1.
+BNB_DEQUANT_PATCH=${BNB_DEQUANT_PATCH:-0}          # needs dev/bnb_dequant_patch
+EXPERT_DEQUANT_RECOMPUTE=${EXPERT_DEQUANT_RECOMPUTE:-0}  # needs dev/expert_dequant_recompute
+EXPERT_CHUNK_SIZE=${EXPERT_CHUNK_SIZE:-0}          # needs dev/experts_chunking
+QLORA_OPT_ARGS=""
+if [ "$BNB_DEQUANT_PATCH" = 1 ]; then
+    QLORA_OPT_ARGS="$QLORA_OPT_ARGS --bnb-dequant-patch"
+fi
+if [ "$EXPERT_DEQUANT_RECOMPUTE" = 1 ]; then
+    QLORA_OPT_ARGS="$QLORA_OPT_ARGS --expert-dequant-recompute"
+fi
+if [ "$EXPERT_CHUNK_SIZE" -gt 0 ]; then
+    QLORA_OPT_ARGS="$QLORA_OPT_ARGS --expert-chunk-size $EXPERT_CHUNK_SIZE"
+fi
+
 ###### TRAINING ARGS ######
 
 # SMOKE=1 runs five iterations and writes to a separate output directory.
@@ -289,22 +308,6 @@ FINETUNE_ARGS="
     --lora-ckpt-filter
 "
 
-# QLoRA memory optimizations ported from qlora_clear
-# (docs/moe-optimizations-explained.md). Each requires the matching MindSpeed-LLM
-# feature branch; all default to off. EXPERT_CHUNK_SIZE needs EXPERT_DEQUANT_RECOMPUTE=1.
-BNB_DEQUANT_PATCH=${BNB_DEQUANT_PATCH:-0}          # needs dev/bnb_dequant_patch
-EXPERT_DEQUANT_RECOMPUTE=${EXPERT_DEQUANT_RECOMPUTE:-0}  # needs dev/expert_dequant_recompute
-EXPERT_CHUNK_SIZE=${EXPERT_CHUNK_SIZE:-0}          # needs dev/experts_chunking
-QLORA_OPT_ARGS=""
-if [ "$BNB_DEQUANT_PATCH" = 1 ]; then
-    QLORA_OPT_ARGS="$QLORA_OPT_ARGS --bnb-dequant-patch"
-fi
-if [ "$EXPERT_DEQUANT_RECOMPUTE" = 1 ]; then
-    QLORA_OPT_ARGS="$QLORA_OPT_ARGS --expert-dequant-recompute"
-fi
-if [ "$EXPERT_CHUNK_SIZE" -gt 0 ]; then
-    QLORA_OPT_ARGS="$QLORA_OPT_ARGS --expert-chunk-size $EXPERT_CHUNK_SIZE"
-fi
 
 python -m torch.distributed.launch $DISTRIBUTED_ARGS $REPO/posttrain_gpt.py \
     $GPT_ARGS \
