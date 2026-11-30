@@ -6,7 +6,7 @@
 # Optional QLoRA memory optimizations (all off by default, QLORA_OPT_ARGS below):
 # --bnb-dequant-patch, --expert-dequant-recompute, --expert-chunk-size N.
 #
-# Run inside the training container, ~4.5 h. SMOKE=1 runs 5 iterations to a _smoke dir.
+# Run inside the training container, ~3 h (~48 s/iter). SMOKE=1 runs 5 iterations to a _smoke dir.
 set -e
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 mkdir -p "$ROOT/scripts_qlora/logs"

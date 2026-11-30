@@ -87,7 +87,7 @@ The pipeline calls the following steps, which can also be run by hand (each refu
 1. `utils/prep_shuffled_distill_ds.sh` — shuffle and tokenize the teacher dataset (~2 min).
 2. `scripts_qlora/dequant_base_fp8_to_bf16.sh` — fp8 model convertation to bf16 dtype (~80 min, ~570 GB).
 3. `scripts_qlora/ckpt_convert_deepseek4_flash_base_ep4_pp2_qlora.sh` — convertation to NF4 mcore format (EP4/PP2/TP1).
-4. `scripts_qlora/qlora_finetune_deepseek4_flash_base_distill_1epoch.sh` — training, makes 221 iterations (~4.5 h).
+4. `scripts_qlora/qlora_finetune_deepseek4_flash_base_distill_1epoch.sh` — training, makes 221 iterations (~3 h).
     * Use `SMOKE=1` for a 5-iteration check in a separate output dir.
 5. `scripts_qlora/export_mcore2hf.sh` — adapter export to HF/PEFT (unrotated), CPU only.
 6. `scripts_qlora/rotate_adapter.sh` — QuaRot rotation for vLLM serving on Base-w8a8
