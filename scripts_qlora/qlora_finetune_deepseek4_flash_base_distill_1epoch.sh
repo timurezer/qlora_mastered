@@ -1,33 +1,12 @@
 #!/bin/bash
-# Run-D-style 1-epoch QLoRA teacher distillation on master (dev/qlora_support), 8 cards,
-# EP4 / PP2 / TP1: 14090 teacher samples (GSM8K+MATH, DeepSeek-V4-Flash-0731 answers),
-# GBS 64 -> 221 iterations, LoRA r16/alpha32 on linear_fc1/linear_fc2, lr 3e-4 cosine.
+# 1-epoch QLoRA teacher distillation of DeepSeek-V4-Flash-Base, 8 cards, EP4/PP2/TP1:
+# 14090 teacher samples (GSM8K+MATH), GBS 64 -> 221 iterations, LoRA r16/alpha32 on
+# linear_fc1/linear_fc2, lr 3e-4 cosine. NOPAD=1 (default) uses variable-length samples.
 #
-# Adapted from qlora_clear's qlora_finetune_deepseek4_flash_base_bf16_ep4_pp2.sh (run D,
-# reference GSM8K 95.45 / MATH-500 93.80). Master-side differences from run D:
-#   - --position-embedding-type deepseek4 / --sliding-window-size 128 (not g2);
-#     no --use-g2-attention, no --use-fused-rotary-pos-emb (no-op on this path).
-#   - --use-triton-sfa -> --use-sparse-flash-attn; fused indexer/mhc flags ON (verified
-#     24 Nov, see docs/ds_args.md). No ASCEND_CUSTOM_OPP_PATH: CANN 9.2.0 ships the ops.
-#   - ENABLE_BNB_PATCH / QLORA_EXPERT_CHUNK from the old fork are now real args on the
-#     MindSpeed-LLM feature branches (QLORA_OPT_ARGS below, all off by default):
-#     --bnb-dequant-patch (dev/bnb_dequant_patch), --expert-dequant-recompute
-#     (dev/expert_dequant_recompute), --expert-chunk-size N (dev/experts_chunking).
-#     No DSA_INDEX_CHUNK_MB (master has the fused indexer; see docs/ds_args.md),
-#     no --moe-router-bias-update-rate 0 (inert with --moe-router-load-balancing-type none).
-#   - Data: our copy of run D's tokenized shuffled dataset
-#     (data/data_train_ms_base_distill_teacher_ds_shuf, includes run D's indexmap, so with
-#     the same seed/split the sample order matches run D).
+# Optional QLoRA memory optimizations (all off by default, QLORA_OPT_ARGS below):
+# --bnb-dequant-patch, --expert-dequant-recompute, --expert-chunk-size N.
 #
-# NOPAD=1 (default) = run D's variable-length setup. The variable-length PP p2p crash
-# (mHC 4-D boundary tensor vs stock 3-element shape exchange) is fixed by commit
-# 87e44bf6 (communicate_shapes_in_mhc); NOPAD smoke validated 25 Nov — lm loss matches
-# the padded run to 3 digits, iter-1 grad norm 0.169 (padded 0.168, run D 0.168).
-#
-# Run inside th_va30_qlora_train, detached:
-#   sudo -n docker exec -d th_va30_qlora_train bash -lc \
-#     "cd /data/lab-shared/timur/qlora_tests/qlora_mastered && bash scripts_qlora/qlora_finetune_deepseek4_flash_base_distill_1epoch.sh > scripts_qlora/logs/log_train_distill_1epoch.txt 2>&1"
-# ~4.5 h at 68-77 s/iter (run D's pace). SMOKE=1 runs 5 iterations to a _smoke save dir.
+# Run inside the training container, ~4.5 h. SMOKE=1 runs 5 iterations to a _smoke dir.
 set -e
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 mkdir -p "$ROOT/scripts_qlora/logs"
@@ -61,12 +40,11 @@ find "$TORCH_EXTENSIONS_DIR" -maxdepth 1 -type f -name "*lock" -print -delete 2>
 
 ###### OPTIMIZATION ARGS ######
 
-# QLoRA memory optimizations ported from qlora_clear
-# (docs/moe-optimizations-explained.md). Each requires the matching MindSpeed-LLM
-# feature branch; all default to off. EXPERT_CHUNK_SIZE needs EXPERT_DEQUANT_RECOMPUTE=1.
-BNB_DEQUANT_PATCH=${BNB_DEQUANT_PATCH:-0}          # needs dev/bnb_dequant_patch
-EXPERT_DEQUANT_RECOMPUTE=${EXPERT_DEQUANT_RECOMPUTE:-0}  # needs dev/expert_dequant_recompute
-EXPERT_CHUNK_SIZE=${EXPERT_CHUNK_SIZE:-0}          # needs dev/experts_chunking
+# QLoRA memory optimizations (docs/moe-optimizations-explained.md), all off by default.
+# EXPERT_CHUNK_SIZE needs EXPERT_DEQUANT_RECOMPUTE=1.
+BNB_DEQUANT_PATCH=${BNB_DEQUANT_PATCH:-0}
+EXPERT_DEQUANT_RECOMPUTE=${EXPERT_DEQUANT_RECOMPUTE:-0}
+EXPERT_CHUNK_SIZE=${EXPERT_CHUNK_SIZE:-0}
 QLORA_OPT_ARGS=""
 if [ "$BNB_DEQUANT_PATCH" = 1 ]; then
     QLORA_OPT_ARGS="$QLORA_OPT_ARGS --bnb-dequant-patch"

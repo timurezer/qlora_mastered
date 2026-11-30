@@ -1,7 +1,7 @@
 #!/bin/bash
 # Export one mcore QLoRA iteration to an unrotated HF/PEFT adapter.
 # The adapter must be QuaRot-rotated before serving on Base-w8a8.
-# CPU only; run inside th_va30_qlora_train from any directory:
+# CPU only; run inside the training container from any directory:
 #   RUN=<mcore run name> IT=221 OUT=<adapter name> bash utils/export_iter_bf16.sh
 set -euo pipefail
 

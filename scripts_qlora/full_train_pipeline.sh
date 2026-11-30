@@ -1,5 +1,5 @@
 #!/bin/bash
-# Full run-D-style pipeline, inside th_va30_qlora_train on node1:
+# Full training pipeline, inside the training container:
 # data prep -> FP8 Base dequant -> HF->mcore NF4 conversion -> 1-epoch QLoRA
 # training -> mcore->HF adapter export -> QuaRot rotation for vLLM serving.
 # Each step refuses to overwrite existing output; move directories aside to rerun.

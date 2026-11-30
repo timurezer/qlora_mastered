@@ -1,10 +1,9 @@
 #!/bin/bash
 # Full accuracy evaluation: start the vLLM server, wait for readiness, run
-# full GSM8K + MATH-500, stop the server. Run INSIDE the inference container
-# (th_va30_qlora_infer), from anywhere:
+# full GSM8K + MATH-500, stop the server. Run INSIDE the inference container, from anywhere:
 #
 #   bash accuracy_eval/eval_pipeline.sh          # untuned Base-w8a8 (default)
-#   LORA=1 bash accuracy_eval/eval_pipeline.sh   # run-D rotated adapter (lora-adapter)
+#   LORA=1 bash accuracy_eval/eval_pipeline.sh   # trained rotated adapter (lora-adapter)
 #   MODEL_PATH=/data/models/DeepSeek-V4-Flash-0731-w8a8 bash accuracy_eval/eval_pipeline.sh
 #
 # Results go to accuracy_eval/logs/<model-name>/{gsm8k,math_500}/.
@@ -22,7 +21,7 @@ export no_proxy=127.0.0.1,localhost
 export NO_PROXY=$no_proxy
 export PORT
 
-# Some containers (th_va30_qlora_infer) keep the python user bin off PATH.
+# Some containers keep the python user bin off PATH.
 command -v vllm >/dev/null || export PATH=/usr/local/python3.12.13/bin:$PATH
 
 if [ "$LORA" = 1 ]; then

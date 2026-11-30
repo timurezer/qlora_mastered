@@ -1,6 +1,6 @@
 #!/bin/bash
-# Install the dependencies of the run-D pipeline.
-# Clone MindSpeed-LLM (ds_qlora_support) into the project root before running
+# Install the training dependencies.
+# Clone MindSpeed-LLM (branch dev/qlora_support) into the project root before running
 # this script; LoraAdapterTransformer, MindSpeed, Megatron-LM and ops-transformer
 # are cloned below, each skipped if its directory already exists.
 # Run INSIDE the training container, with the CANN environment loaded

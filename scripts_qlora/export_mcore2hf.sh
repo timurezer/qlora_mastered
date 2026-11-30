@@ -1,6 +1,5 @@
 #!/bin/bash
-# Export the trained mcore QLoRA adapter (1-epoch distill run, iter 221) to an
-# unrotated HF/PEFT adapter. CPU only.
+# Export the trained mcore QLoRA adapter to an unrotated HF/PEFT adapter. CPU only.
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 

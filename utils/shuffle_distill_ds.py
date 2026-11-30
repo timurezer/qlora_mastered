@@ -1,4 +1,4 @@
-"""Apply run D's deterministic seed-42 shuffle to the teacher-distillation data."""
+"""Apply a deterministic seed-42 shuffle to the teacher-distillation data."""
 
 import json
 import random

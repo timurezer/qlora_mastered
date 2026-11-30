@@ -18,10 +18,10 @@ Why
 Quantized vs float is read from quant_model_description.json, never from the key suffix: the mHC parameters
 hc_head_scale / layers.N.hc_{attn,ffn}_scale end in "_scale" but are ordinary weights, not quantization scales.
 
-Usage (inside lab-th_va25_qlora, ~1-2 h, CPU only, output ~554 GB):
+Usage (inside the training container, ~1-2 h, CPU only, output ~554 GB):
     python utils/dequant_w8a8_to_bf16.py \
         --input  /data/models/DeepSeek-V4-Flash-Base-w8a8 \
-        --output /data/lab-shared/timur/models_ds/DeepSeek-V4-Flash-Base-w8a8-dequant-bf16
+        --output models_ds/DeepSeek-V4-Flash-Base-w8a8-dequant-bf16
     python utils/dequant_w8a8_to_bf16.py --input ... --output ... --dry-run    # print the shard plan only
 """
 

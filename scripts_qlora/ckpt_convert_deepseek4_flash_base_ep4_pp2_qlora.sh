@@ -1,8 +1,8 @@
 # DeepSeek-V4-Flash-Base -> mcore nf4 (QLoRA), EP4 / PP2 / TP1, real compress_ratios.
-#   * input is the bf16 dequant of Base (dequant_base_fp8_to_bf16.sh); its config.json already carries the real
-#     compress_ratios (44 = 43 + 1 mtp, identical to 0731's config_comp.json), so no config swap in /data/models;
+#   * input is the bf16 dequant of Base (dequant_base_fp8_to_bf16.sh); its config.json
+#     already carries the real compress_ratios, so no config swap is needed;
 #   * key check at the end: compressor / indexer weights must be present.
-# Run inside th_va30_qlora_train:
+# Run inside the training container:
 #   nohup bash scripts_qlora/ckpt_convert_deepseek4_flash_base_ep4_pp2_qlora.sh > scripts_qlora/logs/log_convert_full.txt 2>&1 &
 set -e
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)

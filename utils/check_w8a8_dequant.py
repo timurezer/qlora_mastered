@@ -25,16 +25,15 @@ Two independent checks per sampled tensor:
    **Known exception**, not a dequant bug: `layers.42.attn.indexer.wq_b.weight` exceeds the limit (~0.025 on the
    row-norm invariant). 1008 of its 8192 rows, spread over 60 of 64 heads, are up to 29 % below the layer's scalar,
    while layers 2 and 22 have zero rows off by even 2 %. The round-trip against w8a8 is exactly 0 there, so this is a
-   property of modelslim's export of that one tensor, not of the dequant -- and it is part of what the int8 student
-   costs, which is what arm C measures. See [[ds-w8a8-quarot-lora-basis]].
+   property of modelslim's export of that one tensor, not of the dequant.
 
 Also reports: key-set and dtype agreement over the whole checkpoint, and NaN/Inf over the sampled tensors.
 
-Usage (inside lab-th_va25_qlora):
+Usage (inside the training container):
     python utils/check_w8a8_dequant.py \
-        --dequant /data/lab-shared/timur/models_ds/DeepSeek-V4-Flash-Base-w8a8-dequant-bf16 \
+        --dequant models_ds/DeepSeek-V4-Flash-Base-w8a8-dequant-bf16 \
         --w8a8    /data/models/DeepSeek-V4-Flash-Base-w8a8 \
-        --bf16    /data/lab-shared/timur/models_ds/DeepSeek-V4-Flash-Base-bf16
+        --bf16    models_ds/DeepSeek-V4-Flash-Base-bf16
 """
 
 import argparse

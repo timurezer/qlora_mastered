@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shuffle and tokenize the 14,090 teacher answers for run D. CPU only.
+# Shuffle and tokenize the 14,090 teacher answers. CPU only.
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 TOKENIZER_PATH=${TOKENIZER_PATH:-/data/models/DeepSeek-V4-Flash-Base}
