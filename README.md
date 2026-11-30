@@ -114,7 +114,7 @@ Starts the `vllm` server, runs full GSM8K and MATH-500 (both greedy, thinking of
 * To evaluate another adapter: `LORA=1 LORA_PATH=$PWD/models_ds/<adapter>_quarot bash accuracy_eval/eval_pipeline.sh`.
 * Need to setup: `PORT`, `BATCH_SIZE`, `MAX_MODEL_LEN`, `READY_TIMEOUT`.
 * For manual serving: `serve_ds_w8a8{,_lora}.sh` + `evalscope_direct.sh`. GSM8K test data is in `data/gsm8k/no_reasoning/`; MATH-500 is downloaded by evalscope.
-* If `get_accuracy.py` crashes on a numeric answer, rescore with `utils/score_gsm8k_results.py <results.json>`.
+* GSM8K answers that fail numeric parsing are counted as wrong; `get_accuracy.py` prints how many.
 
 ## Notes
 - **peft must be 0.20.0.** With peft >= 0.21 the routed-expert LoRA silently freezes and only the shared expert trains. The `prepare_train_container.sh` installs the right version.
