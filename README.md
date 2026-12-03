@@ -23,14 +23,19 @@ Details:
 
 ## Optimization results
 
+Iteration time and memory usage for qlora training with/without memory optimizations:
+
 ![iter_time_master](docs/images/iter_time_master.png)
 ![max_mem_master](docs/images/max_mem_master.png)
 
-Setup:
+* Setup:
   * MBS=1, gradient_accum=16
   * EP4 PP2, one node
   * Gradient recompute each layer
-* The best result is obtained with memory optimizations:
+* The ordinary `lora` training does not fit the one node training, while `qlora` supports training up to `14k` context (without optimizations - `12k`)
+* Additional optimizations decrease qlora memory usage up to `8-15%` (lower context - bigger win)
+* Iteration time slighly increases at contexts lower that `2k`, for bigger contexts there is no time degradation 
+* The memory optimizations:
   * `--bnb-dequant-patch` - [dequantization function](docs/moe-optimizations-explained.md#1-bitsandbytes-patch---bnb-dequant-patch-4694bf98) optimization for [bitsandbytes](https://pypi.org/project/bitsandbytes-npu-beta/)
   * `--expert-dequant-recompute` - [dequantization recompute](docs/moe-optimizations-explained.md#2-add-experts-weights-dequantization-per-forwardbackward---expert-dequant-recompute-5288a449) each forward/backward
   * `--expert-chunk-size N` - run only active experts with [chunks](docs/moe-optimizations-explained.md#3-add-experts-chunking---expert-chunk-size-1b37b182) of fixed size (we use `N=16`)
