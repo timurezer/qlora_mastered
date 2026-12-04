@@ -12,6 +12,8 @@ This repo contains **QLoRA** training and evaluation scripts for `DeepSeek-V4-Fl
 | DeepSeek-V4-Flash-Base-w8a8, student | 58.53 % | 37.60 % |
 | **DeepSeek-V4-Flash-Base-w8a8 + QLoRA**  | **95.45 %** | **93.20 %** |
 
+The resulting accuracy is within 1 percentage point of the teacher on GSM8K and MATH-500.
+
 
 Details:
 * The training checkpoint is obtained from the original FP8 checkpoint dequantized to bf16.
@@ -33,7 +35,7 @@ Iteration time and memory usage for qlora training with/without memory optimizat
   * EP4 PP2, one node
   * Gradient recompute each layer
 * The ordinary `lora` training does not fit the one node training, while `qlora` supports training up to `14k` context (without optimizations - `12k`)
-* Additional optimizations decrease qlora memory usage up to `8-15%` (lower context - bigger win)
+* Additional optimizations decrease qlora memory uage for `4.5-5.5 Gb` for all context lengths
 * Iteration time slighly increases at contexts lower that `2k`, for bigger contexts there is no time degradation 
 * The memory optimizations:
   * `--bnb-dequant-patch` - [dequantization function](docs/moe-optimizations-explained.md#1-bitsandbytes-patch---bnb-dequant-patch-4694bf98) optimization for [bitsandbytes](https://pypi.org/project/bitsandbytes-npu-beta/)
